@@ -2,6 +2,7 @@ import { colorWidget } from './color';
 import { imageWidget } from './image';
 import { listWidget } from './list';
 import { numberWidget } from './number';
+import { plotWidget } from './plot';
 import { textWidget } from './text';
 import type { WidgetDefinition } from './types';
 
@@ -12,6 +13,7 @@ export const WIDGETS = {
   number: numberWidget,
   list: listWidget,
   image: imageWidget,
+  plot: plotWidget,
 } as const;
 
 export type WidgetType = keyof typeof WIDGETS;
