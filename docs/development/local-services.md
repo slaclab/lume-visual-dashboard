@@ -37,6 +37,10 @@ curl -H "X-API-Key: dev" http://localhost:8050/hare/v1/pvs/TEST:SINE
 
 If port 8050 is taken, set `CANOPY_HOST_PORT` for compose and point `VITE_CANOPY_API_BASE_URL` at the new port.
 
+Only the Hare module is mounted (`CANOPY_MODULES=hare`). Left unset, Canopy mounts every module, including the ones that need Postgres and Redis. To try another module, set `CANOPY_MODULES` (comma-separated) in the repo-root `.env`.
+
+The image is built from the upstream `external/canopy/docker/Dockerfile.dev`, so dependency changes upstream are picked up without editing `compose.yaml`. Rebuild with `docker compose up --build canopy` after bumping the submodule. In a submodule, `.git` is only a pointer file, so the upstream `COPY .git/` gives hatch-vcs no version to read. The build-only `canopy-base` service works around this: it replaces the upstream base image with one that has a placeholder git repository at `/app`.
+
 ### Reading from a real IOC
 
 To read from a real IOC instead, set the EPICS variables in a repo-root `.env`. Docker Compose reads that file, not `.env.local`, which is only for Vite settings. See `.env.example`, then run `docker compose up -d canopy`:
