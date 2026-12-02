@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: 7345b58a-e2ba-4873-8944-cfb08496c306
+name: My layout
+modelId: cu_hxr_staged
+mode: streaming
+createdAt: 2026-12-02T21:09:01.015Z
+updatedAt: 2026-12-02T21:09:01.015Z
+rows: 2
+cols: 3
+widgets:
+  - id: item-1
+    row: 1
+    col: 0
+    rowSpan: 1
+    colSpan: 2
+    type: color
+    config:
+      color: "#f1c21b"
+      label: ""
+  - id: item-2
+    row: 0
+    col: 0
+    rowSpan: 1
+    colSpan: 2
+    type: text
+    config:
+      heading: Heading
+      body: Write something in the settings panel.
+  - id: item-3
+    row: 0
+    col: 2
+    rowSpan: 2
+    colSpan: 1
+    type: number
+    config:
+      value: 42
+      label: Value
+      unit: ""
+      decimals: 0

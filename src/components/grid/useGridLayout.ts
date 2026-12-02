@@ -12,15 +12,18 @@ import {
   removeLine as removeLineFrom,
   type Side,
 } from './layout';
+import { nextItemNumber as firstFreeNumber } from './persistence/document';
+
+export type InitialGrid = { rows: number; cols: number; items: GridItems };
 
 const isRowSide = (side: Side) => side === 'top' || side === 'bottom';
 
 /** Grid size and widget placements, with the edits the dashboard supports. */
-export function useGridLayout() {
-  const [rows, setRows] = useState(DEFAULT_ROWS);
-  const [cols, setCols] = useState(DEFAULT_COLS);
-  const [items, setItems] = useState<GridItems>({});
-  const nextItemNumber = useRef(1);
+export function useGridLayout(initial?: InitialGrid) {
+  const [rows, setRows] = useState(initial?.rows ?? DEFAULT_ROWS);
+  const [cols, setCols] = useState(initial?.cols ?? DEFAULT_COLS);
+  const [items, setItems] = useState<GridItems>(initial?.items ?? {});
+  const nextItemNumber = useRef(firstFreeNumber(Object.keys(initial?.items ?? {})));
 
   const cells: Cell[] = Array.from({ length: rows * cols }, (_, i) => ({
     row: Math.floor(i / cols),

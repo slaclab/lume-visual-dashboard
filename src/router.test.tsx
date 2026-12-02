@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { ConfigResponse } from '@api/lume-model/types';
@@ -33,10 +33,10 @@ function renderAt(path: string) {
 }
 
 describe('routes', () => {
-  it('renders the drag-and-drop dashboard at /', async () => {
+  it('redirects / to the model list', async () => {
+    server.use(http.get(api('/models'), () => HttpResponse.json([])));
     const router = renderAt('/');
-    await screen.findByRole('heading', { name: 'Drag and Drop Area' });
-    expect(router.state.location.pathname).toBe('/');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/models'));
   });
 
   it('lists the models at /models, linking to each model', async () => {
@@ -50,8 +50,11 @@ describe('routes', () => {
     expect(link.getAttribute('href')).toBe('/models/demo');
   });
 
-  it('renders the SWAPPS header, whose title navigates client-side to the dashboard', async () => {
-    server.use(http.get(api('/models/demo/config'), () => HttpResponse.json(config)));
+  it('renders the SWAPPS header, whose title navigates client-side to the model list', async () => {
+    server.use(
+      http.get(api('/models/demo/config'), () => HttpResponse.json(config)),
+      http.get(api('/models'), () => HttpResponse.json([]))
+    );
     const router = renderAt('/models/demo');
     await screen.findByText('Demo model');
     const banner = screen.getByRole('banner', { name: 'SLAC LUME Visual Dashboard' });
@@ -60,8 +63,7 @@ describe('routes', () => {
     expect(screen.getByRole('main').id).toBe('main-content');
 
     fireEvent.click(home);
-    await screen.findByRole('heading', { name: 'Drag and Drop Area' });
-    expect(router.state.location.pathname).toBe('/');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/models'));
   });
 
   it('shows the model config at the model URL', async () => {
@@ -95,6 +97,17 @@ describe('routes', () => {
       '/models/demo/interactive'
     );
   });
+
+  it.each(['interactive', 'streaming'])(
+    "renders the model's %s grid at its own URL",
+    async (mode) => {
+      server.use(http.get(api('/models/demo/config'), () => HttpResponse.json(config)));
+      renderAt(`/models/demo/${mode}/grid`);
+      const label = `${mode[0].toUpperCase()}${mode.slice(1)} grid`;
+      await screen.findByRole('heading', { name: label });
+      expect(screen.getByRole('link', { name: label }).dataset.status).toBe('active');
+    }
+  );
 
   it('renders Canopy mode at its own URL', async () => {
     server.use(http.get(api('/models/demo/config'), () => HttpResponse.json(config)));

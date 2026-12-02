@@ -1,6 +1,10 @@
 import DragDropContainer from '@components/DragDropContainer';
 import DashboardProvider from '@components/grid/dashboard/DashboardProvider';
 import { useDashboard } from '@components/grid/dashboard/dashboardContext';
+import LayoutToolbar from '@components/grid/LayoutToolbar';
+import type { DashboardMode } from '@components/grid/persistence/document';
+import type { DashboardData } from '@components/grid/persistence/load';
+import { type SavedLayouts, useSavedLayouts } from '@components/grid/persistence/useSavedLayouts';
 import WidgetSettingsPanel from '@components/grid/WidgetSettingsPanel';
 
 const ASIDE_WIDTH = 260;
@@ -43,18 +47,12 @@ function ConfigurationAside() {
   );
 }
 
-function DragDropControls() {
-  const { isEditing, setIsEditing } = useDashboard();
-  return (
-    <div style={{ border: '1px solid #ccc', padding: '1rem', marginBottom: '1rem' }}>
-      <button type="button" onClick={() => setIsEditing(!isEditing)}>
-        {isEditing ? 'Stop Editing' : 'Edit'}
-      </button>
-    </div>
-  );
-}
+const MODE_LABELS: Record<DashboardMode, string> = {
+  interactive: 'Interactive',
+  streaming: 'Streaming',
+};
 
-function DragDropMain() {
+function GridMain({ mode, saved }: { mode: DashboardMode; saved: SavedLayouts }) {
   return (
     <div
       style={{
@@ -66,8 +64,8 @@ function DragDropMain() {
         flexDirection: 'column',
       }}
     >
-      <h2>Drag and Drop Area</h2>
-      <DragDropControls />
+      <h2>{MODE_LABELS[mode]} grid</h2>
+      <LayoutToolbar saved={saved} />
 
       {/* The grid takes whatever height is left */}
       <div style={{ flex: 1, minHeight: 0 }}>
@@ -77,9 +75,19 @@ function DragDropMain() {
   );
 }
 
-function DragDropPage() {
+type ModelGridPageProps = {
+  modelId: string;
+  mode: DashboardMode;
+  /** From the route loader: the default, the user's saved layouts and the one to open. */
+  data: DashboardData;
+};
+
+/** A model's dashboard grid for one mode, with layouts the user can save and switch between. */
+function ModelGridPage({ modelId, mode, data }: ModelGridPageProps) {
+  const saved = useSavedLayouts(modelId, mode, data);
   return (
-    <DashboardProvider>
+    // Remounts whenever another layout (or the saved version of this one) is opened
+    <DashboardProvider key={saved.loadKey} initial={saved.current}>
       {/* Exactly fills the window below the header, so this page never scrolls */}
       <div
         style={{
@@ -90,9 +98,9 @@ function DragDropPage() {
         }}
       >
         <ConfigurationAside />
-        <DragDropMain />
+        <GridMain mode={mode} saved={saved} />
       </div>
     </DashboardProvider>
   );
 }
-export default DragDropPage;
+export default ModelGridPage;
