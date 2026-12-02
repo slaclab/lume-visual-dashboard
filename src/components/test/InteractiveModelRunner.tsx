@@ -25,7 +25,6 @@ const InteractiveModelRunner = ({ name, config }: ModelRunnerProps) => {
   const handleInputChange = (id: string, value: number) =>
     setValues((prev) => ({ ...prev, [id]: value }));
 
-  // Arrays/particles are large, and some arrays (e.g. `name`) hold strings the server can't encode.
   const outputIds = useMemo(() => outputs.map((output) => output.id), [outputs]);
 
   // Values only change on slider release, so no debounce is needed.
