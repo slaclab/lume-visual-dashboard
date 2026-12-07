@@ -1,3 +1,4 @@
+import { Modal } from '@carbon/react';
 import { DragDropProvider } from '@dnd-kit/react';
 import { useRef, useState } from 'react';
 import AddWidgetModal from './grid/AddWidgetModal';
@@ -13,7 +14,7 @@ import RemoveWidgetModal from './grid/RemoveWidgetModal';
 import SnapIndicator from './grid/SnapIndicator';
 import { useGridDrag } from './grid/useGridDrag';
 import { WIDGETS } from './grid/widgets/registry';
-import { WidgetView } from './grid/widgets/WidgetRenderers';
+import { WidgetConfigForm, WidgetView } from './grid/widgets/WidgetRenderers';
 
 /**
  * Dashboard grid. In edit mode widgets of any registered type can be added to empty cells, moved,
@@ -22,12 +23,16 @@ import { WidgetView } from './grid/widgets/WidgetRenderers';
  * clicking a widget selects it for configuration. Must be rendered inside a `DashboardProvider`.
  */
 function DragDropContainer() {
-  const { isEditing, layout, widgets, addWidget, selected, select } = useDashboard();
+  const { isEditing, layout, widgets, addWidget, updateConfig, selected, select } = useDashboard();
   const gridRef = useRef<HTMLDivElement>(null);
   const { handlers, resizing, snaps, isDragging } = useGridDrag(layout, gridRef);
   const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
   // Empty cell waiting for the user to pick a widget type
   const [pendingCell, setPendingCell] = useState<Cell | null>(null);
+
+  // Plot just added: its variable menu opens straight away so the box shows something
+  const [configuringId, setConfiguringId] = useState<string | null>(null);
+  const configuring = configuringId ? widgets[configuringId] : undefined;
 
   const snapItems = Object.fromEntries(snaps.map((snap) => [snap.id, snap]));
   const isCovered = (cell: Cell) => Boolean(itemAt(layout.items, cell) || itemAt(snapItems, cell));
@@ -93,11 +98,26 @@ function DragDropContainer() {
       <AddWidgetModal
         open={pendingCell !== null}
         onSelect={(type) => {
-          if (pendingCell) addWidget(pendingCell, type);
+          const itemId = pendingCell ? addWidget(pendingCell, type) : null;
+          if (itemId && type === 'plot') setConfiguringId(itemId);
           setPendingCell(null);
         }}
         onCancel={() => setPendingCell(null)}
       />
+      <Modal
+        open={configuring !== undefined}
+        passiveModal
+        modalHeading="Select variable to plot"
+        onRequestClose={() => setConfiguringId(null)}
+      >
+        {configuringId && configuring ? (
+          <WidgetConfigForm
+            widgetId={`${configuringId}-modal`}
+            widget={configuring}
+            onChange={(patch) => updateConfig(configuringId, patch)}
+          />
+        ) : null}
+      </Modal>
       <RemoveWidgetModal
         itemId={pendingRemoval}
         widgetName={pendingRemoval ? WIDGETS[widgets[pendingRemoval]?.type]?.name : undefined}

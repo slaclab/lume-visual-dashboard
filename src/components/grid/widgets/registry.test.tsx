@@ -25,7 +25,8 @@ function Harness({ initial }: { initial: WidgetInstance }) {
 }
 
 // Every registered type must render with its defaults and have settings that drive its view
-describe.each(WIDGET_TYPES)('%s widget', (type) => {
+// The plot widget needs a query client and a server, so it has its own test
+describe.each(WIDGET_TYPES.filter((type) => type !== 'plot'))('%s widget', (type) => {
   it('has a name, description and default config', () => {
     const { name, description, defaultConfig } = WIDGETS[type];
     expect(name).not.toBe('');
