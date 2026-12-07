@@ -21,7 +21,7 @@ labels:
 # Keep each newTag directly under its name; the workflow's sed relies on that.
 images:
   - name: ghcr.io/slaclab/lume-visual-dashboard
-    newTag: "2c87273"
+    newTag: "2d85ba2"
   - name: ghcr.io/slaclab/canopy
     newTag: "c23ec80"
 
