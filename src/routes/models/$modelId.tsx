@@ -13,7 +13,12 @@ export const Route = createFileRoute('/models/$modelId')({
       navItem('Models', { to: '/models' }),
       navItem('Overview', { to: '/models/$modelId', params: { modelId } }),
       navItem('Interactive', { to: '/models/$modelId/interactive', params: { modelId } }),
+      navItem('Interactive grid', {
+        to: '/models/$modelId/interactive/grid',
+        params: { modelId },
+      }),
       navItem('Streaming', { to: '/models/$modelId/streaming', params: { modelId } }),
+      navItem('Streaming grid', { to: '/models/$modelId/streaming/grid', params: { modelId } }),
       navItem('Canopy', { to: '/models/$modelId/canopy', params: { modelId } }),
     ],
   }),

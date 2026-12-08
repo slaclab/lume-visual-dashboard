@@ -14,8 +14,10 @@ import { Route as ModelsIndexRouteImport } from './routes/models/index'
 import { Route as ModelsModelIdRouteImport } from './routes/models/$modelId'
 import { Route as ModelsModelIdIndexRouteImport } from './routes/models/$modelId/index'
 import { Route as ModelsModelIdCanopyRouteImport } from './routes/models/$modelId/canopy'
-import { Route as ModelsModelIdInteractiveRouteImport } from './routes/models/$modelId/interactive'
-import { Route as ModelsModelIdStreamingRouteImport } from './routes/models/$modelId/streaming'
+import { Route as ModelsModelIdInteractiveIndexRouteImport } from './routes/models/$modelId/interactive/index'
+import { Route as ModelsModelIdInteractiveGridRouteImport } from './routes/models/$modelId/interactive/grid'
+import { Route as ModelsModelIdStreamingIndexRouteImport } from './routes/models/$modelId/streaming/index'
+import { Route as ModelsModelIdStreamingGridRouteImport } from './routes/models/$modelId/streaming/grid'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,34 +44,51 @@ const ModelsModelIdCanopyRoute = ModelsModelIdCanopyRouteImport.update({
   path: '/canopy',
   getParentRoute: () => ModelsModelIdRoute,
 } as any)
-const ModelsModelIdInteractiveRoute =
-  ModelsModelIdInteractiveRouteImport.update({
-    id: '/interactive',
-    path: '/interactive',
+const ModelsModelIdInteractiveIndexRoute =
+  ModelsModelIdInteractiveIndexRouteImport.update({
+    id: '/interactive/',
+    path: '/interactive/',
     getParentRoute: () => ModelsModelIdRoute,
   } as any)
-const ModelsModelIdStreamingRoute = ModelsModelIdStreamingRouteImport.update({
-  id: '/streaming',
-  path: '/streaming',
-  getParentRoute: () => ModelsModelIdRoute,
-} as any)
+const ModelsModelIdInteractiveGridRoute =
+  ModelsModelIdInteractiveGridRouteImport.update({
+    id: '/interactive/grid',
+    path: '/interactive/grid',
+    getParentRoute: () => ModelsModelIdRoute,
+  } as any)
+const ModelsModelIdStreamingIndexRoute =
+  ModelsModelIdStreamingIndexRouteImport.update({
+    id: '/streaming/',
+    path: '/streaming/',
+    getParentRoute: () => ModelsModelIdRoute,
+  } as any)
+const ModelsModelIdStreamingGridRoute =
+  ModelsModelIdStreamingGridRouteImport.update({
+    id: '/streaming/grid',
+    path: '/streaming/grid',
+    getParentRoute: () => ModelsModelIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/models/$modelId': typeof ModelsModelIdRouteWithChildren
   '/models/': typeof ModelsIndexRoute
   '/models/$modelId/canopy': typeof ModelsModelIdCanopyRoute
-  '/models/$modelId/interactive': typeof ModelsModelIdInteractiveRoute
-  '/models/$modelId/streaming': typeof ModelsModelIdStreamingRoute
   '/models/$modelId/': typeof ModelsModelIdIndexRoute
+  '/models/$modelId/interactive/grid': typeof ModelsModelIdInteractiveGridRoute
+  '/models/$modelId/streaming/grid': typeof ModelsModelIdStreamingGridRoute
+  '/models/$modelId/interactive/': typeof ModelsModelIdInteractiveIndexRoute
+  '/models/$modelId/streaming/': typeof ModelsModelIdStreamingIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/models': typeof ModelsIndexRoute
   '/models/$modelId/canopy': typeof ModelsModelIdCanopyRoute
-  '/models/$modelId/interactive': typeof ModelsModelIdInteractiveRoute
-  '/models/$modelId/streaming': typeof ModelsModelIdStreamingRoute
   '/models/$modelId': typeof ModelsModelIdIndexRoute
+  '/models/$modelId/interactive/grid': typeof ModelsModelIdInteractiveGridRoute
+  '/models/$modelId/streaming/grid': typeof ModelsModelIdStreamingGridRoute
+  '/models/$modelId/interactive': typeof ModelsModelIdInteractiveIndexRoute
+  '/models/$modelId/streaming': typeof ModelsModelIdStreamingIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +96,11 @@ export interface FileRoutesById {
   '/models/$modelId': typeof ModelsModelIdRouteWithChildren
   '/models/': typeof ModelsIndexRoute
   '/models/$modelId/canopy': typeof ModelsModelIdCanopyRoute
-  '/models/$modelId/interactive': typeof ModelsModelIdInteractiveRoute
-  '/models/$modelId/streaming': typeof ModelsModelIdStreamingRoute
   '/models/$modelId/': typeof ModelsModelIdIndexRoute
+  '/models/$modelId/interactive/grid': typeof ModelsModelIdInteractiveGridRoute
+  '/models/$modelId/streaming/grid': typeof ModelsModelIdStreamingGridRoute
+  '/models/$modelId/interactive/': typeof ModelsModelIdInteractiveIndexRoute
+  '/models/$modelId/streaming/': typeof ModelsModelIdStreamingIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,26 +109,32 @@ export interface FileRouteTypes {
     | '/models/$modelId'
     | '/models/'
     | '/models/$modelId/canopy'
-    | '/models/$modelId/interactive'
-    | '/models/$modelId/streaming'
     | '/models/$modelId/'
+    | '/models/$modelId/interactive/grid'
+    | '/models/$modelId/streaming/grid'
+    | '/models/$modelId/interactive/'
+    | '/models/$modelId/streaming/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/models'
     | '/models/$modelId/canopy'
+    | '/models/$modelId'
+    | '/models/$modelId/interactive/grid'
+    | '/models/$modelId/streaming/grid'
     | '/models/$modelId/interactive'
     | '/models/$modelId/streaming'
-    | '/models/$modelId'
   id:
     | '__root__'
     | '/'
     | '/models/$modelId'
     | '/models/'
     | '/models/$modelId/canopy'
-    | '/models/$modelId/interactive'
-    | '/models/$modelId/streaming'
     | '/models/$modelId/'
+    | '/models/$modelId/interactive/grid'
+    | '/models/$modelId/streaming/grid'
+    | '/models/$modelId/interactive/'
+    | '/models/$modelId/streaming/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -153,18 +180,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModelsModelIdCanopyRouteImport
       parentRoute: typeof ModelsModelIdRoute
     }
-    '/models/$modelId/interactive': {
-      id: '/models/$modelId/interactive'
+    '/models/$modelId/interactive/': {
+      id: '/models/$modelId/interactive/'
       path: '/interactive'
-      fullPath: '/models/$modelId/interactive'
-      preLoaderRoute: typeof ModelsModelIdInteractiveRouteImport
+      fullPath: '/models/$modelId/interactive/'
+      preLoaderRoute: typeof ModelsModelIdInteractiveIndexRouteImport
       parentRoute: typeof ModelsModelIdRoute
     }
-    '/models/$modelId/streaming': {
-      id: '/models/$modelId/streaming'
+    '/models/$modelId/interactive/grid': {
+      id: '/models/$modelId/interactive/grid'
+      path: '/interactive/grid'
+      fullPath: '/models/$modelId/interactive/grid'
+      preLoaderRoute: typeof ModelsModelIdInteractiveGridRouteImport
+      parentRoute: typeof ModelsModelIdRoute
+    }
+    '/models/$modelId/streaming/': {
+      id: '/models/$modelId/streaming/'
       path: '/streaming'
-      fullPath: '/models/$modelId/streaming'
-      preLoaderRoute: typeof ModelsModelIdStreamingRouteImport
+      fullPath: '/models/$modelId/streaming/'
+      preLoaderRoute: typeof ModelsModelIdStreamingIndexRouteImport
+      parentRoute: typeof ModelsModelIdRoute
+    }
+    '/models/$modelId/streaming/grid': {
+      id: '/models/$modelId/streaming/grid'
+      path: '/streaming/grid'
+      fullPath: '/models/$modelId/streaming/grid'
+      preLoaderRoute: typeof ModelsModelIdStreamingGridRouteImport
       parentRoute: typeof ModelsModelIdRoute
     }
   }
@@ -172,16 +213,20 @@ declare module '@tanstack/react-router' {
 
 interface ModelsModelIdRouteChildren {
   ModelsModelIdCanopyRoute: typeof ModelsModelIdCanopyRoute
-  ModelsModelIdInteractiveRoute: typeof ModelsModelIdInteractiveRoute
-  ModelsModelIdStreamingRoute: typeof ModelsModelIdStreamingRoute
   ModelsModelIdIndexRoute: typeof ModelsModelIdIndexRoute
+  ModelsModelIdInteractiveGridRoute: typeof ModelsModelIdInteractiveGridRoute
+  ModelsModelIdStreamingGridRoute: typeof ModelsModelIdStreamingGridRoute
+  ModelsModelIdInteractiveIndexRoute: typeof ModelsModelIdInteractiveIndexRoute
+  ModelsModelIdStreamingIndexRoute: typeof ModelsModelIdStreamingIndexRoute
 }
 
 const ModelsModelIdRouteChildren: ModelsModelIdRouteChildren = {
   ModelsModelIdCanopyRoute: ModelsModelIdCanopyRoute,
-  ModelsModelIdInteractiveRoute: ModelsModelIdInteractiveRoute,
-  ModelsModelIdStreamingRoute: ModelsModelIdStreamingRoute,
   ModelsModelIdIndexRoute: ModelsModelIdIndexRoute,
+  ModelsModelIdInteractiveGridRoute: ModelsModelIdInteractiveGridRoute,
+  ModelsModelIdStreamingGridRoute: ModelsModelIdStreamingGridRoute,
+  ModelsModelIdInteractiveIndexRoute: ModelsModelIdInteractiveIndexRoute,
+  ModelsModelIdStreamingIndexRoute: ModelsModelIdStreamingIndexRoute,
 }
 
 const ModelsModelIdRouteWithChildren = ModelsModelIdRoute._addFileChildren(

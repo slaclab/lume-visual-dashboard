@@ -1,13 +1,40 @@
 import { useState } from 'react';
+import type { DashboardContent, PlacedWidget } from '../persistence/document';
 import { useGridLayout } from '../useGridLayout';
 import { createWidget, type WidgetInstance } from '../widgets/registry';
 import { DashboardContext, type DashboardState } from './dashboardContext';
 
+type DashboardProviderProps = {
+  /** What to show at first, e.g. a saved layout; an empty grid if omitted. Read on mount only. */
+  initial?: DashboardContent;
+  children: React.ReactNode;
+};
+
 /** Shares editing mode, the grid layout, the widgets and the selected widget with its children. */
-function DashboardProvider({ children }: { children: React.ReactNode }) {
+function DashboardProvider({ initial, children }: DashboardProviderProps) {
   const [isEditing, setEditing] = useState(false);
-  const { addItemAt, ...gridLayout } = useGridLayout();
-  const [widgets, setWidgets] = useState<Record<string, WidgetInstance>>({});
+  const [initialGrid] = useState(
+    () =>
+      initial && {
+        rows: initial.rows,
+        cols: initial.cols,
+        items: Object.fromEntries(
+          initial.widgets.map(({ id, row, col, rowSpan, colSpan }) => [
+            id,
+            { id, row, col, rowSpan, colSpan },
+          ])
+        ),
+      }
+  );
+  const { addItemAt, ...gridLayout } = useGridLayout(initialGrid);
+  const [widgets, setWidgets] = useState<Record<string, WidgetInstance>>(() =>
+    Object.fromEntries(
+      (initial?.widgets ?? []).map(({ id, type, config }) => [
+        id,
+        { type, config: structuredClone(config) } as WidgetInstance,
+      ])
+    )
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const setIsEditing = (next: boolean) => {
@@ -32,6 +59,13 @@ function DashboardProvider({ children }: { children: React.ReactNode }) {
       },
     },
     widgets,
+    content: {
+      rows: gridLayout.rows,
+      cols: gridLayout.cols,
+      widgets: Object.values(gridLayout.items).flatMap((item) =>
+        widgets[item.id] ? [{ ...item, ...widgets[item.id] } as PlacedWidget] : []
+      ),
+    },
     addWidget: (cell, type) => {
       const itemId = addItemAt(cell);
       if (itemId) {

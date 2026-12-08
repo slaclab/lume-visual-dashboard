@@ -21,6 +21,9 @@ vi.stubGlobal(
 // jsdom logs "Not implemented" for scrollTo, which the router's scroll restoration calls on navigation
 vi.stubGlobal('scrollTo', () => {});
 
+// jsdom has no scrollIntoView; Carbon's Dropdown calls it on the highlighted option
+Element.prototype.scrollIntoView = () => {};
+
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   cleanup();

@@ -19,6 +19,11 @@ export type WidgetDefinition<TConfig> = {
   description: string;
   icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>;
   defaultConfig: TConfig;
+  /**
+   * Brings a config loaded from a saved layout or file into the range the settings form allows.
+   * Values already have the right types (see `parseLayout`); only needed if some still break the view.
+   */
+  normalizeConfig?: (config: TConfig) => TConfig;
   /** What the widget shows on the grid. */
   View: ComponentType<WidgetViewProps<TConfig>>;
   /** The widget's configuration form, shown in the settings panel. */

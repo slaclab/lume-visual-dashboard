@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Cell, GridItem } from '../layout';
+import type { DashboardContent } from '../persistence/document';
 import type { GridLayout } from '../useGridLayout';
 import type { WidgetInstance, WidgetType } from '../widgets/registry';
 
@@ -11,6 +12,8 @@ export type DashboardState = {
   setIsEditing: (isEditing: boolean) => void;
   layout: DashboardLayout;
   widgets: Record<string, WidgetInstance>;
+  /** The grid and its widgets as they are now, in the shape layouts are saved in. */
+  content: DashboardContent;
   /** Adds a widget of `type` to an empty cell; returns its id, or null if the cell is taken. */
   addWidget: (cell: Cell, type: WidgetType) => string | null;
   /** Merges `patch` into the widget's type-specific config. */

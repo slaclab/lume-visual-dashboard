@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router';
-import DragDropPage from '@pages/test/DragDropPage';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/')({
-  component: DragDropPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/models' });
+  },
 });
